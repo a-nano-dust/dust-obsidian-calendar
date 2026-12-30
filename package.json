@@ -5,7 +5,8 @@
 	"main": "main.js",
 	"scripts": {
 		"dev": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production"
+		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+		"test:regression": "node test-open-note-tab.regression.js && node test-lunar-2026.regression.js"
 	},
 	"keywords": [],
 	"author": "Nano Dust",
@@ -31,7 +32,7 @@
 	},
 	"dependencies": {
 		"@types/luxon": "^3.4.2",
-		"lunar-typescript": "^1.7.2",
+		"lunar-typescript": "^1.9.1",
 		"process": "^0.11.10",
 		"react": "^18.2.0",
 		"react-dom": "^18.2.0"

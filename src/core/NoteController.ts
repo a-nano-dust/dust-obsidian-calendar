@@ -212,26 +212,30 @@ export default class NoteController {
     }
 
     private openNoteTabView(tFile: TFile): void {
-        // 寻找已打开的标签页
-        let targetView: MarkdownView | null = null;
-        app.workspace.iterateRootLeaves(leaf => {
-            if (leaf.getViewState().type === "markdown" && leaf.getDisplayText() === tFile.basename) {
-                let view = leaf.view as MarkdownView;
-                if (view.file !== null && view.file.path === tFile.path && targetView === null) {
-                    targetView = view;
-                }
+        // 寻找已打开的标签页（按文件路径匹配，避免仅比较 basename/displayText 时漏检）
+        const {workspace} = this.plugin.app;
+        let existingLeaf: WorkspaceLeaf | null = null;
+        workspace.iterateAllLeaves(leaf => {
+            if (existingLeaf !== null) {
+                return;
+            }
+            const view = leaf.view;
+            if (view instanceof MarkdownView && view.file !== null && view.file.path === tFile.path) {
+                existingLeaf = leaf;
             }
         });
 
-        if (targetView === null) {
-            targetView = new MarkdownView(app.workspace.getLeaf("tab"));
-            const targetLeaf: WorkspaceLeaf = targetView.leaf;
-            targetLeaf.openFile(tFile).then(() => {
-            });
+        if (existingLeaf !== null) {
+            workspace.revealLeaf(existingLeaf);
+            workspace.setActiveLeaf(existingLeaf, {focus: true});
+            return;
         }
-        app.workspace.revealLeaf(targetView.leaf);
-        // 移动焦点到笔记编辑区域
-        app.workspace.setActiveLeaf(targetView.leaf, {focus: true});
+
+        const leaf = workspace.getLeaf("tab");
+        leaf.openFile(tFile).then(() => {
+            workspace.revealLeaf(leaf);
+            workspace.setActiveLeaf(leaf, {focus: true});
+        });
     }
 
 }
